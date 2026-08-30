@@ -283,10 +283,14 @@ export default function LiveByProof() {
   }, [scrollToCard]);
 
   // --- Simple drag-to-scroll (desktop mouse) ---
-  // Lets you click and drag with the mouse just like touch on mobile.
-  // Does NOT call preventDefault — lets native scroll also work for wheel.
+  // Click and drag to scroll, with a movement threshold so clicking doesn't
+  // accidentally start a drag. mouseup is also on window so it fires even if
+  // the mouse is released outside the container. No momentum — just direct
+  // 1:1 drag; CSS scroll-snap settles cards naturally on release.
+  const DRAG_THRESHOLD = 6; // px — must move this much to start a real drag
+
   const handleMouseDown = useCallback((e) => {
-    // Skip if clicking on interactive elements inside the scroll
+    // Skip if clicking on interactive elements — let their own click handlers fire
     if (e.target && e.target.closest) {
       const interactive = e.target.closest("button, [role='button'], a, video, input");
       if (interactive) return;
@@ -304,18 +308,39 @@ export default function LiveByProof() {
     if (!isMouseDown.current) return;
     const container = scrollRef.current;
     if (!container) return;
+
+    const delta = Math.abs(e.clientX - mouseStartX.current);
+
+    // Don't start dragging until moved past threshold
+    if (!movedRef.current && delta < DRAG_THRESHOLD) return;
+
+    // Past threshold — now we're dragging
     movedRef.current = true;
-    const delta = e.clientX - mouseStartX.current;
-    container.scrollLeft = scrollStartX.current - delta;
+    container.scrollLeft = scrollStartX.current - (e.clientX - mouseStartX.current);
   }, []);
 
   const handleMouseUp = useCallback(() => {
     if (!isMouseDown.current) return;
     isMouseDown.current = false;
+    movedRef.current = false;
     const container = scrollRef.current;
     if (container) {
       container.style.cursor = "";
     }
+  }, []);
+
+  // Bind mouseup to window so it fires even when mouse is released outside the container
+  useEffect(() => {
+    const onWindowMouseUp = () => {
+      if (isMouseDown.current) {
+        isMouseDown.current = false;
+        movedRef.current = false;
+        const container = scrollRef.current;
+        if (container) container.style.cursor = "";
+      }
+    };
+    window.addEventListener("mouseup", onWindowMouseUp);
+    return () => window.removeEventListener("mouseup", onWindowMouseUp);
   }, []);
 
   return (

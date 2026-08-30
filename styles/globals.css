@@ -936,18 +936,14 @@ section {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
+  -webkit-overflow-scrolling: touch; /* iOS momentum scroll */
+  scroll-behavior: smooth; /* used by arrow button scrollBy() */
   scroll-padding: 0 clamp(1.5rem, 4vw, 3rem);
   scrollbar-width: none; /* Firefox */
   padding-bottom: 0.5rem;
-  cursor: grab;
-  touch-action: pan-x;
+  touch-action: pan-x; /* allow native horizontal pan on touch devices */
   -ms-overflow-style: none; /* IE/old Edge */
-  user-select: none;
-}
-
-.proof-scroll:active {
-  cursor: grabbing;
+  user-select: none; /* prevent text selection during drag */
 }
 
 .proof-scroll::-webkit-scrollbar {
