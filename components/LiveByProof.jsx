@@ -177,11 +177,14 @@ export default function LiveByProof() {
   const scrollRef = useRef(null);
   const reduce = useReducedMotion();
 
-  // Simple drag-to-scroll state for desktop mouse
-  const isMouseDown = useRef(false);
-  const mouseStartX = useRef(0);
-  const scrollStartX = useRef(0);
-  const movedRef = useRef(false);
+  const isDownRef = useRef(false);
+  const startXRef = useRef(0);
+  const startScrollLeftRef = useRef(0);
+  const startTimeRef = useRef(0);
+  const maxMovedRef = useRef(0);
+  const didDragRef = useRef(false);
+  const velocitySamplesRef = useRef([]);
+  const momentumRafRef = useRef(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLeftDisabled, setIsLeftDisabled] = useState(true);
@@ -282,65 +285,101 @@ export default function LiveByProof() {
     }
   }, [scrollToCard]);
 
-  // --- Simple drag-to-scroll (desktop mouse) ---
-  // Click and drag to scroll, with a movement threshold so clicking doesn't
-  // accidentally start a drag. mouseup is also on window so it fires even if
-  // the mouse is released outside the container. No momentum — just direct
-  // 1:1 drag; CSS scroll-snap settles cards naturally on release.
-  const DRAG_THRESHOLD = 6; // px — must move this much to start a real drag
-
-  const handleMouseDown = useCallback((e) => {
-    // Skip if clicking on interactive elements — let their own click handlers fire
-    if (e.target && e.target.closest) {
-      const interactive = e.target.closest("button, [role='button'], a, video, input");
-      if (interactive) return;
-    }
-    const container = scrollRef.current;
-    if (!container) return;
-    isMouseDown.current = true;
-    movedRef.current = false;
-    mouseStartX.current = e.clientX;
-    scrollStartX.current = container.scrollLeft;
-    container.style.cursor = "grabbing";
-  }, []);
-
-  const handleMouseMove = useCallback((e) => {
-    if (!isMouseDown.current) return;
-    const container = scrollRef.current;
-    if (!container) return;
-
-    const delta = Math.abs(e.clientX - mouseStartX.current);
-
-    // Don't start dragging until moved past threshold
-    if (!movedRef.current && delta < DRAG_THRESHOLD) return;
-
-    // Past threshold — now we're dragging
-    movedRef.current = true;
-    container.scrollLeft = scrollStartX.current - (e.clientX - mouseStartX.current);
-  }, []);
-
-  const handleMouseUp = useCallback(() => {
-    if (!isMouseDown.current) return;
-    isMouseDown.current = false;
-    movedRef.current = false;
-    const container = scrollRef.current;
-    if (container) {
-      container.style.cursor = "";
+  const stopMomentum = useCallback(() => {
+    if (momentumRafRef.current) {
+      cancelAnimationFrame(momentumRafRef.current);
+      momentumRafRef.current = null;
     }
   }, []);
 
-  // Bind mouseup to window so it fires even when mouse is released outside the container
-  useEffect(() => {
-    const onWindowMouseUp = () => {
-      if (isMouseDown.current) {
-        isMouseDown.current = false;
-        movedRef.current = false;
-        const container = scrollRef.current;
-        if (container) container.style.cursor = "";
+  const startMomentum = useCallback((container, velocity) => {
+    stopMomentum();
+    let v = velocity;
+    let lastTs = performance.now();
+    const step = (ts) => {
+      const dt = ts - lastTs;
+      lastTs = ts;
+      v *= 0.94;
+      container.scrollLeft += v * dt;
+      if (Math.abs(v) > 0.02) {
+        momentumRafRef.current = requestAnimationFrame(step);
+      } else {
+        momentumRafRef.current = null;
       }
     };
-    window.addEventListener("mouseup", onWindowMouseUp);
-    return () => window.removeEventListener("mouseup", onWindowMouseUp);
+    momentumRafRef.current = requestAnimationFrame(step);
+  }, [stopMomentum]);
+
+  const handleMouseDown = useCallback((e) => {
+    if (e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest("a, input, video")) return;
+    const container = scrollRef.current;
+    if (!container) return;
+    stopMomentum();
+    isDownRef.current = true;
+    didDragRef.current = false;
+    maxMovedRef.current = 0;
+    startXRef.current = e.clientX;
+    startScrollLeftRef.current = container.scrollLeft;
+    startTimeRef.current = performance.now();
+    velocitySamplesRef.current = [{ x: e.clientX, t: startTimeRef.current }];
+    container.style.cursor = "grabbing";
+  }, [stopMomentum]);
+
+  useEffect(() => {
+    const onMove = (e) => {
+      if (!isDownRef.current) return;
+      const container = scrollRef.current;
+      if (!container) return;
+      const delta = e.clientX - startXRef.current;
+      maxMovedRef.current = Math.max(maxMovedRef.current, Math.abs(delta));
+      container.scrollLeft = startScrollLeftRef.current - delta;
+      const now = performance.now();
+      const samples = velocitySamplesRef.current;
+      samples.push({ x: e.clientX, t: now });
+      while (samples.length && now - samples[0].t > 100) samples.shift();
+    };
+
+    const onUp = () => {
+      if (!isDownRef.current) return;
+      isDownRef.current = false;
+      const container = scrollRef.current;
+      if (container) container.style.cursor = "";
+      const duration = performance.now() - startTimeRef.current;
+      const wasDrag = maxMovedRef.current >= 6 || duration >= 200;
+      didDragRef.current = wasDrag;
+      if (wasDrag && container) {
+        const samples = velocitySamplesRef.current;
+        if (samples.length >= 2) {
+          const first = samples[0];
+          const last = samples[samples.length - 1];
+          const dt = last.t - first.t;
+          const dx = last.x - first.x;
+          const velocity = dt > 0 ? -dx / dt : 0;
+          if (Math.abs(velocity) > 0.05) startMomentum(container, velocity);
+        }
+      }
+    };
+
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      stopMomentum();
+    };
+  }, [startMomentum, stopMomentum]);
+
+  useEffect(() => {
+    const swallowIfDragged = (e) => {
+      if (didDragRef.current) {
+        e.stopPropagation();
+        e.preventDefault();
+        didDragRef.current = false;
+      }
+    };
+    document.addEventListener("click", swallowIfDragged, true);
+    return () => document.removeEventListener("click", swallowIfDragged, true);
   }, []);
 
   return (
@@ -369,9 +408,6 @@ export default function LiveByProof() {
           onScroll={handleScroll}
           onKeyDown={handleKeyDown}
           onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
           tabIndex={0}
           role="region"
           aria-label="Video showcase"
