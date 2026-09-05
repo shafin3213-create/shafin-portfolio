@@ -9,8 +9,8 @@ export default function Stats({ delay = 0 }) {
       <div className="stats-grid">
         {about.stats.map((s) => (
           <div key={s.label}>
-            {s.label.includes("SSC") ? (
-              <InteractiveStat />
+            {s.showcaseKey ? (
+              <InteractiveStat showcase={about[s.showcaseKey]} />
             ) : (
               <div className="stat">
                 <div className="stat__num">

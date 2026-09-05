@@ -55,6 +55,9 @@ export const projects = [
     description:
       "An AI-powered PDF summarizer at smartbookflow.vercel.app — its mission is to give you your time back. Upload a document, get the insight without the reading.",
     art: { from: "#dde3ef", to: "#7d8fc1", glyph: "B" },
+    image: "/images/bookflow-cover.png",
+    href: "https://smartbookflow.vercel.app",
+    external: true,
   },
   {
     id: "climaxvault",
@@ -204,18 +207,26 @@ export const about = {
     "Academically I've always been near the top of my class, with strengths in STEM — advanced math, geometry, trigonometry, physics, chemistry and biology under the Dhaka Board, including hands-on lab documentation like Chemistry Practical #26. Beyond the classroom I love coding, learning AI tools, and creating digital projects people can actually use.",
   ],
   stats: [
-    { value: "Top 3", suffix: "", label: "of my class, always" },
-    { value: 2026, suffix: "", label: "SSC — nearly top-class grades" },
+    { value: "Top 3", suffix: "", label: "of my class, always", showcaseKey: "topShowcase" },
+    { value: 2026, suffix: "", label: "SSC — nearly top-class grades", showcaseKey: "sscShowcase" },
     { value: 6, suffix: "+", label: "projects built & shipped" },
     { value: 10, suffix: "+", label: "tools across STEM, AI & e-commerce" },
   ],
-  resultShowcase: {
-    year: 2026,
+  sscShowcase: {
+    value: 2026,
     title: "SSC 2026",
     label: "SSC — nearly top-class grades",
     bubbles: ["Physics 95", "Math 92", "Higher Math 91", "Chemistry 91"],
     image: "/images/ssc-2026-result.png",
     alt: "SSC 2026 academic result",
+  },
+  topShowcase: {
+    value: "Top 3",
+    title: "Top 3 in Class",
+    label: "of my class, always",
+    bubbles: [],
+    image: "/images/top3-award.png",
+    alt: "Top 3 class rank recognition",
   },
   credentials: [
     {
