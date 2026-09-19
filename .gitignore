@@ -26,3 +26,7 @@ yarn-error.log*
 /verify-mask.js
 /verify-mask-fixed.js
 /invert-splatter.js
+
+# M4 untracked items to ignore
+Smartbookflowex.png
+documents of web/
