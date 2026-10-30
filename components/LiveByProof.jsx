@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, animate } from "framer-motion";
 import { Film, ChevronLeft, ChevronRight } from "lucide-react";
 import Reveal from "./Reveal";
-import SectionHeading from "./SectionHeading";
 import { liveByProof } from "./data";
 
 /**
@@ -16,6 +15,13 @@ import { liveByProof } from "./data";
 const CARD_MIN_WIDTH = 200;
 const CARD_MAX_WIDTH = 280;
 const SCROLL_STEP = 300;
+const OVERSCROLL_RESISTANCE = 120; // px — max visual "pull" regardless of raw drag distance past the edge
+
+function dampOverscroll(raw) {
+  // iOS-style resistance curve: diminishing returns the further you pull
+  const D = OVERSCROLL_RESISTANCE;
+  return (1 - 1 / (raw / D + 1)) * D;
+}
 
 function VideoCard({ item, isActive, onPlay, isPlaying, onPause }) {
   const videoRef = useRef(null);
@@ -175,6 +181,7 @@ function VideoCard({ item, isActive, onPlay, isPlaying, onPause }) {
 
 export default function LiveByProof() {
   const scrollRef = useRef(null);
+  const trackRef = useRef(null);
   const reduce = useReducedMotion();
 
   const isDownRef = useRef(false);
@@ -185,6 +192,7 @@ export default function LiveByProof() {
   const didDragRef = useRef(false);
   const velocitySamplesRef = useRef([]);
   const momentumRafRef = useRef(null);
+  const overscrollRef = useRef(0);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLeftDisabled, setIsLeftDisabled] = useState(true);
@@ -204,7 +212,7 @@ export default function LiveByProof() {
     setIsRightDisabled(scrollLeft >= maxScroll - 10);
 
     // Find most visible card
-    const cards = container.children;
+    const cards = container.querySelectorAll(".proof-card");
     let maxVisibility = 0;
     let mostVisibleIndex = 0;
 
@@ -285,6 +293,25 @@ export default function LiveByProof() {
     }
   }, [scrollToCard]);
 
+  const setOverscroll = useCallback((px) => {
+    overscrollRef.current = px;
+    if (trackRef.current) {
+      trackRef.current.style.transform = px ? `translate3d(${px}px,0,0)` : "";
+    }
+  }, []);
+
+  const springBackOverscroll = useCallback(() => {
+    const from = overscrollRef.current;
+    if (from === 0) return;
+    animate(from, 0, {
+      type: "spring",
+      stiffness: 420,
+      damping: 32,
+      mass: 0.9,
+      onUpdate: (v) => setOverscroll(v),
+    });
+  }, [setOverscroll]);
+
   const stopMomentum = useCallback(() => {
     if (momentumRafRef.current) {
       cancelAnimationFrame(momentumRafRef.current);
@@ -294,21 +321,59 @@ export default function LiveByProof() {
 
   const startMomentum = useCallback((container, velocity) => {
     stopMomentum();
+    // iOS-style exponential momentum: velocity decays as v(t) = v0 * RATE^t,
+    // where RATE is the fraction of velocity retained per millisecond. 0.998
+    // mirrors UIScrollView's normal deceleration rate — a long, smooth tail
+    // rather than the abrupt per-frame 0.94 multiply this used before.
+    const RATE = 0.998;
+    const MIN_VELOCITY = 0.06;
     let v = velocity;
     let lastTs = performance.now();
     const step = (ts) => {
-      const dt = ts - lastTs;
+      let dt = ts - lastTs;
       lastTs = ts;
-      v *= 0.94;
-      container.scrollLeft += v * dt;
-      if (Math.abs(v) > 0.02) {
+      if (dt > 32) dt = 32;
+      if (dt <= 0) {
+        momentumRafRef.current = requestAnimationFrame(step);
+        return;
+      }
+      v *= Math.pow(RATE, dt);
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      const next = container.scrollLeft + v * dt;
+
+      if (next <= 0 && v < 0) {
+        container.scrollLeft = 0;
+        momentumRafRef.current = null;
+        container.style.scrollBehavior = "";
+        const kick = Math.min(Math.abs(v) * 40, OVERSCROLL_RESISTANCE * 0.6);
+        if (kick > 2) {
+          setOverscroll(kick);
+          springBackOverscroll();
+        }
+        return;
+      }
+      if (next >= maxScroll && v > 0) {
+        container.scrollLeft = maxScroll;
+        momentumRafRef.current = null;
+        container.style.scrollBehavior = "";
+        const kick = Math.min(Math.abs(v) * 40, OVERSCROLL_RESISTANCE * 0.6);
+        if (kick > 2) {
+          setOverscroll(-kick);
+          springBackOverscroll();
+        }
+        return;
+      }
+
+      container.scrollLeft = next;
+      if (Math.abs(v) > MIN_VELOCITY) {
         momentumRafRef.current = requestAnimationFrame(step);
       } else {
         momentumRafRef.current = null;
+        container.style.scrollBehavior = "";
       }
     };
     momentumRafRef.current = requestAnimationFrame(step);
-  }, [stopMomentum]);
+  }, [stopMomentum, setOverscroll, springBackOverscroll]);
 
   const handleMouseDown = useCallback((e) => {
     if (e.button !== 0) return;
@@ -324,6 +389,7 @@ export default function LiveByProof() {
     startTimeRef.current = performance.now();
     velocitySamplesRef.current = [{ x: e.clientX, t: startTimeRef.current }];
     container.style.cursor = "grabbing";
+    container.style.scrollBehavior = "auto";
   }, [stopMomentum]);
 
   useEffect(() => {
@@ -333,7 +399,24 @@ export default function LiveByProof() {
       if (!container) return;
       const delta = e.clientX - startXRef.current;
       maxMovedRef.current = Math.max(maxMovedRef.current, Math.abs(delta));
-      container.scrollLeft = startScrollLeftRef.current - delta;
+
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      const proposed = startScrollLeftRef.current - delta;
+
+      if (reduce) {
+        // No rubber-band for reduced-motion users — just hard clamp
+        container.scrollLeft = Math.max(0, Math.min(maxScroll, proposed));
+      } else if (proposed < 0) {
+        container.scrollLeft = 0;
+        setOverscroll(dampOverscroll(-proposed));
+      } else if (proposed > maxScroll) {
+        container.scrollLeft = maxScroll;
+        setOverscroll(-dampOverscroll(proposed - maxScroll));
+      } else {
+        container.scrollLeft = proposed;
+        if (overscrollRef.current !== 0) setOverscroll(0);
+      }
+
       const now = performance.now();
       const samples = velocitySamplesRef.current;
       samples.push({ x: e.clientX, t: now });
@@ -348,6 +431,14 @@ export default function LiveByProof() {
       const duration = performance.now() - startTimeRef.current;
       const wasDrag = maxMovedRef.current >= 6 || duration >= 200;
       didDragRef.current = wasDrag;
+
+      if (overscrollRef.current !== 0) {
+        springBackOverscroll();
+        if (container) container.style.scrollBehavior = "";
+        return;
+      }
+
+      let momentumStarted = false;
       if (wasDrag && container) {
         const samples = velocitySamplesRef.current;
         if (samples.length >= 2) {
@@ -356,8 +447,14 @@ export default function LiveByProof() {
           const dt = last.t - first.t;
           const dx = last.x - first.x;
           const velocity = dt > 0 ? -dx / dt : 0;
-          if (Math.abs(velocity) > 0.05) startMomentum(container, velocity);
+          if (!reduce && Math.abs(velocity) > 0.05) {
+            startMomentum(container, velocity);
+            momentumStarted = true;
+          }
         }
+      }
+      if (!momentumStarted && container) {
+        container.style.scrollBehavior = "";
       }
     };
 
@@ -384,12 +481,6 @@ export default function LiveByProof() {
 
   return (
     <Reveal className="proof-section">
-      <SectionHeading
-        index=""
-        title={<>Proof, not just <em>words</em></>}
-        sub="A few real moments from the process — building, learning, showing up."
-      />
-
       <div className="proof-container">
         {/* Left arrow */}
         <button
@@ -412,16 +503,18 @@ export default function LiveByProof() {
           role="region"
           aria-label="Video showcase"
         >
-          {liveByProof.map((item, i) => (
-            <VideoCard
-              key={item.id}
-              item={item}
-              isActive={i === activeIndex}
-              onPlay={handlePlay}
-              isPlaying={playingId === item.id}
-              onPause={handlePause}
-            />
-          ))}
+          <div className="proof-scroll__track" ref={trackRef}>
+            {liveByProof.map((item, i) => (
+              <VideoCard
+                key={item.id}
+                item={item}
+                isActive={i === activeIndex}
+                onPlay={handlePlay}
+                isPlaying={playingId === item.id}
+                onPause={handlePause}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Right arrow */}

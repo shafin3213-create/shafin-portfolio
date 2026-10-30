@@ -15,8 +15,9 @@
   --gold: #e8a317;
   --gold-soft: #f3d28f;
   --gold-deep: #c47f0e;
-  --sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --mono: var(--font-heading), "Courier New", monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --container: 1240px;
   --section-pad: clamp(4.5rem, 9vw, 8rem);
@@ -46,12 +47,28 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  font-family: var(--font-body);
+}
+
+/* All headings use DM Mono; italic gold accent <em> spans are overridden below */
+h1, h2, h3 {
+  font-family: var(--font-heading);
+}
+
+/* All paragraph body copy uses DM Mono; exceptions below override this */
+p {
+  font-family: var(--font-heading);
+}
+
+/* Section heading sub-taglines stay as Inter (they are tagline-style labels, not body copy) */
+.section-heading__sub {
+  font-family: var(--font-body);
 }
 
 /* Fonts are self-hosted via next/font and applied to this root wrapper
    (the CSS variables it defines are only in scope on/under it). */
 .fonts {
-  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 img,
@@ -159,6 +176,7 @@ section {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  font-family: var(--font-body);
   border-radius: 999px;
   border: 1px solid var(--ink);
   background: transparent;
@@ -291,6 +309,7 @@ section {
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: 0.02em;
+  font-family: var(--font-heading);
 }
 .nav__logo em {
   font-family: var(--serif);
@@ -307,6 +326,7 @@ section {
   position: relative;
   font-size: 0.8125rem;
   font-weight: 600;
+  font-family: var(--font-body);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 0.4rem 0;
@@ -552,6 +572,7 @@ section {
   line-height: 0.98;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  font-family: var(--font-heading);
 }
 .hero__word-inner em {
   font-family: var(--serif);
@@ -560,6 +581,27 @@ section {
   text-transform: lowercase;
   color: var(--gold-deep);
   letter-spacing: -0.01em;
+}
+
+/* TEMP TEST — refined hero heading style, easy to remove after comparison.
+   Lifts the fake-bold (font-weight:850 exceeded DM Mono's max real weight of 500
+   and was being synthetically bolded by the browser, looking chunky). */
+.hero-title--refined .hero__word-inner {
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.05;
+}
+
+/* Match the About description's sentence-case treatment for the first two
+   headline words (DRIVEN, STUDENT) — removes the uppercase transform while
+   leaving "digital" and "creator." untouched. */
+.hero-title--refined .hero__word:nth-child(-n+2) .hero__word-inner {
+  text-transform: none;
+}
+.hero-title--refined .hero-title__amp {
+  font-weight: 400;
+  color: var(--ink-faint);
+  opacity: 0.75;
 }
 .hero__bottom {
   margin-top: clamp(2.2rem, 4vw, 3.2rem);
@@ -618,8 +660,7 @@ section {
   width: 100%;
 }
 .section-heading__index {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--font-heading);
   font-size: clamp(1.1rem, 1.6vw, 1.4rem);
   color: var(--gold-deep);
   white-space: nowrap;
@@ -697,6 +738,7 @@ section {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  font-family: var(--font-heading);
   color: var(--ink);
   background: rgba(255, 255, 255, 0.72);
   -webkit-backdrop-filter: blur(8px);
@@ -723,6 +765,64 @@ section {
     rgba(255, 255, 255, 0.35) 4px
   );
   opacity: 0.25;
+}
+.pv-image-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3%, 22px);
+  background: linear-gradient(135deg, #eef0f4, #dde1e8);
+  box-sizing: border-box;
+}
+.pv-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(12, 12, 12, 0.14), 0 1px 3px rgba(12, 12, 12, 0.08);
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+}
+.project-card:hover .pv-image {
+  transform: scale(1.02);
+  box-shadow: 0 14px 32px rgba(12, 12, 12, 0.18), 0 2px 6px rgba(12, 12, 12, 0.1);
+}
+.project-card__visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.28) 100%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+  pointer-events: none;
+}
+.project-card:has(.pv-image):hover .project-card__visual::after {
+  opacity: 1;
+}
+.pv-external-icon {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.9);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.project-card:hover .pv-external-icon {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 .project-card__info {
   display: flex;
@@ -755,6 +855,7 @@ section {
   gap: 0.7rem;
   font-size: 0.8125rem;
   letter-spacing: 0.06em;
+  font-family: var(--font-heading);
   color: var(--ink-faint);
   white-space: nowrap;
 }
@@ -798,8 +899,7 @@ section {
   transform: scaleX(1);
 }
 .principle-card__num {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--font-heading);
   font-size: 1.25rem;
   color: var(--gold-deep);
 }
@@ -836,8 +936,7 @@ section {
   transition: padding 0.4s var(--ease);
 }
 .service-row__num {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--font-heading);
   font-size: 1rem;
   color: var(--gold-deep);
 }
@@ -846,6 +945,7 @@ section {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.05;
+  font-family: var(--font-heading);
   transition: transform 0.5s var(--ease), color 0.4s var(--ease);
 }
 .service-row:hover .service-row__title {
@@ -856,6 +956,7 @@ section {
   grid-column: 2;
   max-width: 46ch;
   color: var(--ink-soft);
+  font-family: var(--font-heading);
   font-size: 0.9375rem;
   margin-top: 0.5rem;
 }
@@ -917,10 +1018,6 @@ section {
 }
 
 /* ---------- Live By Proof (horizontal video showcase) ---------- */
-.proof-section {
-  padding-top: 0; /* SectionHeading already has margin-bottom */
-}
-
 .proof-container {
   position: relative;
   display: flex;
@@ -931,19 +1028,27 @@ section {
 
 .proof-scroll {
   flex: 1;
-  display: flex;
-  gap: clamp(1rem, 2vw, 1.5rem);
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch; /* iOS momentum scroll */
-  scroll-behavior: smooth; /* used by arrow button scrollBy() */
+  -webkit-overflow-scrolling: touch;
   scroll-padding: 0 clamp(1.5rem, 4vw, 3rem);
   scrollbar-width: none; /* Firefox */
   padding-bottom: 0.5rem;
-  touch-action: pan-x; /* allow native horizontal pan on touch devices */
+  cursor: grab;
+  touch-action: pan-x;
   -ms-overflow-style: none; /* IE/old Edge */
-  user-select: none; /* prevent text selection during drag */
+  user-select: none;
+}
+
+.proof-scroll__track {
+  display: flex;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: max-content;
+  will-change: transform;
+}
+
+.proof-scroll:active {
+  cursor: grabbing;
 }
 
 .proof-scroll::-webkit-scrollbar {
@@ -1089,6 +1194,7 @@ section {
   right: 0;
   padding: 1rem 0.875rem;
   font-size: 0.8125rem;
+  font-family: var(--font-heading);
   color: var(--paper);
   background: linear-gradient(180deg, transparent, rgba(12, 12, 12, 0.7));
   z-index: 3; /* Above veil */
@@ -1367,6 +1473,7 @@ section {
   padding: 0 0.2rem clamp(1.4rem, 2.5vw, 1.8rem);
   max-width: 62ch;
   color: var(--ink-soft);
+  font-family: var(--font-heading);
 }
 
 /* ---------- CTA ---------- */
@@ -1429,6 +1536,7 @@ section {
 .footer__brand {
   font-size: 1.5rem;
   font-weight: 800;
+  font-family: var(--font-heading);
 }
 .footer__brand em {
   font-family: var(--serif);
@@ -1572,6 +1680,7 @@ section {
   font-weight: 850;
   letter-spacing: -0.02em;
   line-height: 1;
+  font-family: var(--font-heading);
   transition: color 0.25s var(--ease), transform 0.25s var(--ease);
 }
 .stat__num em {
@@ -2052,8 +2161,7 @@ section {
   transform: scaleX(1);
 }
 .interest-card__num {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--font-heading);
   font-size: 1.25rem;
   color: var(--gold-deep);
 }

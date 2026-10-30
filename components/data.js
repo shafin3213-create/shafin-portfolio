@@ -67,6 +67,7 @@ export const projects = [
     description:
       "My personal project site — a sandbox for web development practice where I experiment, ship and learn in public.",
     art: { from: "#e5e3f0", to: "#8f87c4", glyph: "C" },
+    image: "/images/climaxvault.png",
   },
   {
     id: "cinematic",
@@ -176,7 +177,7 @@ export const liveByProof = [
   { id: 11, videoSrc: "/videos/live-by/11.mp4", posterSrc: "/images/live-by/11-poster.jpg", caption: "" },
   { id: 12, videoSrc: "/videos/live-by/12.mp4", posterSrc: "/images/live-by/12-poster.jpg", caption: "" },
   { id: 13, videoSrc: "/videos/live-by/13.mp4", posterSrc: "/images/live-by/13-poster.jpg", caption: "" },
-  { id: 14, videoSrc: "/videos/live-by/14.mp4", posterSrc: "/images/live-by/14-poster.jpg", caption: "" },
+  { id: 14, videoSrc: "/videos/live-by/14.mp4?v=20260925", posterSrc: "/images/live-by/14-poster.jpg", caption: "" },
   { id: 15, videoSrc: "/videos/live-by/15.mp4", posterSrc: "/images/live-by/15-poster.jpg", caption: "" },
 ];
 
