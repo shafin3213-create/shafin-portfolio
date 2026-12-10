@@ -6,6 +6,7 @@ import LiveByProof from "../components/LiveByProof";
 import Services from "../components/Services";
 import ClientsMarquee from "../components/ClientsMarquee";
 import SelectedWorks from "../components/SelectedWorks";
+import ImageMarquee from "../components/ImageMarquee";
 import Credentials from "../components/Credentials";
 import Interests from "../components/Interests";
 import CTA from "../components/CTA";
@@ -22,6 +23,7 @@ export default function Home() {
       <Services />
       <ClientsMarquee />
       <SelectedWorks />
+      <ImageMarquee />
       <Credentials />
       <Interests />
       <CTA />

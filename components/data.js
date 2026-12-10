@@ -7,15 +7,15 @@ export const site = {
   name: "Shafin",
   legalName: "Shafin",
   tagline: "Digital Creator | Tech & E-Commerce Strategist | Student",
-  email: "hello@shafin.design", // TODO: swap in your real email (one line)
+  email: "shafin3213@gmail.com", // TODO: swap in your real email (one line)
   location: "Tangail, Dhaka, Bangladesh — open to working worldwide",
   availability: "Open to projects & collaborations",
   established: "2026",
   socials: [
-    { label: "Instagram", href: "https://instagram.com" },
+    { label: "Instagram", href: "https://www.instagram.com/shafin___17/" },
     { label: "X / Twitter", href: "https://x.com" },
     { label: "Dribbble", href: "https://dribbble.com" },
-    { label: "LinkedIn", href: "https://linkedin.com" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/sha-fin-2a36a7455/" },
   ],
 };
 
@@ -39,15 +39,6 @@ export const hero = {
 /* ---------------- Projects ---------------- */
 export const projects = [
   {
-    id: "ecobloom",
-    title: "EcoBloom Gardens",
-    category: "Web & E-commerce",
-    year: "2026",
-    description:
-      "An online home for a gardening business — landscaping services, plant sales and gardening workshops. I helped establish the site and the sales channel end to end.",
-    art: { from: "#dbe9d3", to: "#7fae6a", glyph: "E" },
-  },
-  {
     id: "bookflow",
     title: "BookFlow",
     category: "AI Web App",
@@ -68,33 +59,47 @@ export const projects = [
       "My personal project site — a sandbox for web development practice where I experiment, ship and learn in public.",
     art: { from: "#e5e3f0", to: "#8f87c4", glyph: "C" },
     image: "/images/climaxvault.png",
+    href: "https://climaxvault.vercel.app/",
+    external: true,
   },
   {
     id: "cinematic",
-    title: "Cinematic Visual Series",
-    category: "AI Content & Video",
+    title: "Local Voice Agent",
+    category: "AI Voice & Video",
     year: "2026",
     description:
-      "AI-driven concept art and video — I designed detailed prompts to generate photo-real race car team garages and team uniforms, and worked on atmospheric portrait renders.",
-    art: { from: "#f2d8c0", to: "#cf7a45", glyph: "A" },
+      "A 100% offline, zero-leak AI voice assistant running locally on AMD Ryzen 5 5600GT (CPU only). Features an end-to-end speech loop powered by Whisper.cpp, Llama 3.2 1B (via Ollama), and Piper TTS.",
+    art: { from: "#0b1320", to: "#0d9488", glyph: "V" },
+    image: "/images/voice-agent-cover.png",
+    video: "/videos/voice-agent-1080.mp4",
+    durationLabel: "01:02",
+    videoMeta: "1080p · 30 FPS · H.264",
+    highlights: [
+      { icon: "shield", title: "100% Offline & Private", sub: "Zero cloud calls, no data leaks" },
+      { icon: "cpu", title: "Ryzen 5 5600GT Execution", sub: "CPU-only multi-threaded inference" },
+      { icon: "volume", title: "Full Speech Loop", sub: "Whisper.cpp + Llama 3.2 + Piper TTS" },
+    ],
   },
   {
-    id: "chemistry",
-    title: "Chemistry Practical #26",
-    category: "Academic Research",
+    id: "cozy-amber",
+    title: "Cozy Amber",
+    category: "Brand Reel & E-Commerce",
     year: "2026",
     description:
-      "Hands-on lab work for the national curriculum — I documented and analyzed experiment #26 in detail, showing the academic rigor I bring to everything.",
-    art: { from: "#d8e8e4", to: "#5f9e93", glyph: "26" },
-  },
-  {
-    id: "strategy",
-    title: "Strategy & Collab Docs",
-    category: "Strategy & Planning",
-    year: "2026",
-    description:
-      "Foundational strategy briefs — user goals, target audiences and feature outlines — created for client web projects. Planning that makes collaboration smooth.",
-    art: { from: "#ece6d8", to: "#a89a6b", glyph: "S" },
+      "A quiet-luxury brand reel for Cozy Amber — an editorial winter lifestyle Shopify storefront designed in warm ivory, amber and charcoal. Twelve curated knitwear, outerwear, lighting and Christmas pieces, complete with quick-view drawers, live search and a seamless cart. A complete branded storefront, ready for its next owner.",
+    art: { from: "#2b1a0e", to: "#c97b24", glyph: "A" },
+    image: "/images/cozy-amber-cover.png",
+    video: "/videos/cozy-amber-final.mp4",
+    href: "https://cozy-amber-store.myshopify.com/",
+    hrefLabel: "Visit the Cozy Amber storefront",
+    variant: "amber",
+    durationLabel: "00:38",
+    videoMeta: "1080p · 30 FPS · H.264",
+    highlights: [
+      { icon: "palette", title: "Editorial Luxury Brand", sub: "Warm ivory, amber & quiet-luxury palette" },
+      { icon: "shopping-bag", title: "Winter & Christmas Collection", sub: "12 curated knitwear, lighting & holiday pieces" },
+      { icon: "shopping-cart", title: "Conversion-First Storefront", sub: "Live search, quick-view & slide-out cart drawer" },
+    ],
   },
 ];
 
@@ -168,6 +173,7 @@ export const liveByProof = [
   { id: 2, videoSrc: "/videos/live-by/2.mp4", posterSrc: "/images/live-by/2-poster.jpg", caption: "" },
   { id: 3, videoSrc: "/videos/live-by/3.mp4", posterSrc: "/images/live-by/3-poster.jpg", caption: "" },
   { id: 4, videoSrc: "/videos/live-by/4.mp4", posterSrc: "/images/live-by/4-poster.jpg", caption: "" },
+  { id: 14, videoSrc: "/videos/live-by/14.mp4?v=20260925", posterSrc: "/images/live-by/14-poster.jpg", caption: "" },
   { id: 5, videoSrc: "/videos/live-by/5.mp4", posterSrc: "/images/live-by/5-poster.jpg", caption: "" },
   { id: 6, videoSrc: "/videos/live-by/6.mp4", posterSrc: "/images/live-by/6-poster.jpg", caption: "" },
   { id: 7, videoSrc: "/videos/live-by/7.mp4", posterSrc: "/images/live-by/7-poster.jpg", caption: "" },
@@ -177,7 +183,6 @@ export const liveByProof = [
   { id: 11, videoSrc: "/videos/live-by/11.mp4", posterSrc: "/images/live-by/11-poster.jpg", caption: "" },
   { id: 12, videoSrc: "/videos/live-by/12.mp4", posterSrc: "/images/live-by/12-poster.jpg", caption: "" },
   { id: 13, videoSrc: "/videos/live-by/13.mp4", posterSrc: "/images/live-by/13-poster.jpg", caption: "" },
-  { id: 14, videoSrc: "/videos/live-by/14.mp4?v=20260925", posterSrc: "/images/live-by/14-poster.jpg", caption: "" },
   { id: 15, videoSrc: "/videos/live-by/15.mp4", posterSrc: "/images/live-by/15-poster.jpg", caption: "" },
 ];
 
@@ -270,7 +275,16 @@ export const interests = [
   },
 ];
 
-/* ---------------- Meta / SEO ---------------- */
+/* ---------------- Moments Captured (endless marquee) ---------------- */
+export const marqueeImages = [
+  { src: "/images/marquee/1.jpg", alt: "Late night study session with big goals in mind", caption: "" },
+  { src: "/images/marquee/2.jpg", alt: "Late night study desk and music vibe", caption: "" },
+  { src: "/images/marquee/3.jpg", alt: "Focused at the study desk under the lamp", caption: "" },
+  { src: "/images/marquee/4.jpg", alt: "Holding the Champion medal", caption: "" },
+  { src: "/images/marquee/5.jpg", alt: "Running forward through the morning fog", caption: "" },
+  { src: "/images/marquee/6.jpg", alt: "Champion medal and certificate from Bindubasini Boys' Debating and Literature Society", caption: "" },
+];
+
 export const meta = {
   home: {
     title: "Shafin (SHA FiN) — Digital Creator & Tech Strategist",
@@ -282,7 +296,7 @@ export const meta = {
   projects: {
     title: "Projects — Shafin (SHA FiN)",
     description:
-      "A selection of projects by Shafin — EcoBloom Gardens, BookFlow, ClimaxVault, an AI visual series, chemistry practicals and strategy docs.",
+      "A selection of projects by Shafin — BookFlow, ClimaxVault, a local AI voice agent, and the Cozy Amber brand reel & e-commerce storefront.",
   },
   about: {
     title: "About — Shafin (SHA FiN)",

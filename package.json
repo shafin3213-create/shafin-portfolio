@@ -9,7 +9,6 @@
     "start": "next start"
   },
   "dependencies": {
-    "canvas": "^3.2.3",
     "framer-motion": "^11.15.0",
     "lucide-react": "^1.28.0",
     "next": "^15.1.3",

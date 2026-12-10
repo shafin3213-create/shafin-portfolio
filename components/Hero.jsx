@@ -90,7 +90,7 @@ export default function Hero() {
           </span>
         </motion.div>
 
-        <h1>
+        <h1 className="hero-title--refined">
           {hero.words.map((word, i) => (
             <span className="hero__word" key={i}>
               <motion.span
@@ -99,7 +99,18 @@ export default function Hero() {
                 animate={{ y: "0%" }}
                 transition={{ duration: 0.9, delay: 0.18 + i * 0.12, ease }}
               >
-                {word.accent ? <em>{word.text}</em> : word.text}
+                {word.accent ? (
+                  <em>{word.text}</em>
+                ) : (
+                  // TEMP TEST — wrap the "&" so it can be styled lighter inside .hero-title--refined
+                  word.text.split(/(\s*&\s*)/).map((part, j) =>
+                    part.match(/^\s*&\s*$/) ? (
+                      <span className="hero-title__amp" key={j}>{part}</span>
+                    ) : (
+                      part
+                    )
+                  )
+                )}
               </motion.span>
             </span>
           ))}

@@ -9,10 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 * Documentation system (`docs/PRD.md`, `docs/TRD.md`, `docs/UI_UX.md`, `docs/SCHEMA.md`, `docs/AI_RULES.md`, `docs/TASKS.md`, `docs/CHANGELOG.md`, `CLAUDE.md`).
+* "Cozy Amber" video project card replacing "Chemistry Practical #26" in Selected Works — warm amber variant (glow frame, gold Watch badge, duration pill) styled after the Local Voice Agent card; reel at `public/videos/cozy-amber-final.mp4` (1080×1920, 00:38) with cover `public/images/cozy-amber-cover.png`. `ProjectVideoModal` is now data-driven (`highlights`, `durationLabel`, `videoMeta`, `variant`) and shows a storefront link (`https://cozy-amber-store.myshopify.com/`) in the Project Overview when `href` is set.
 
 ### Changed
 
-* None.
+* Footer socials in `components/data.js` (`site.socials`) now point to real profiles: Instagram `https://www.instagram.com/shafin___17/` and LinkedIn `https://www.linkedin.com/in/sha-fin-2a36a7455/` (URL hidden behind the label; X / Twitter and Dribbble remain placeholders).
 
 ### Fixed
 

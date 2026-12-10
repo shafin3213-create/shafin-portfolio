@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import ResultModal from "./ResultModal";
 
-const DEBUG = true; // flip to false once the hover bug is found
+const DEBUG = false;
 const debug = (...args) => DEBUG && console.log("[DEBUG]", ...args);
 
 // Animation timeline (ms)
