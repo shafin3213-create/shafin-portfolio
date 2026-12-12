@@ -1081,6 +1081,7 @@ section {
   color: var(--gold-deep);
 }
 .service-row__title {
+  display: block;
   font-size: clamp(1.7rem, 4vw, 3rem);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -1093,6 +1094,7 @@ section {
   color: var(--gold-deep);
 }
 .service-row__desc {
+  display: block;
   grid-column: 2;
   max-width: 46ch;
   color: var(--ink-soft);

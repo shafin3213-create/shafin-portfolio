@@ -24,7 +24,6 @@ export default function ProjectVisual({ project }) {
             src={project.image}
             alt={project.title}
             className="pv-image"
-            loading="lazy"
           />
         </div>
       )}

@@ -11,12 +11,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 * Documentation system (`docs/PRD.md`, `docs/TRD.md`, `docs/UI_UX.md`, `docs/SCHEMA.md`, `docs/AI_RULES.md`, `docs/TASKS.md`, `docs/CHANGELOG.md`, `CLAUDE.md`).
 * "Cozy Amber" video project card replacing "Chemistry Practical #26" in Selected Works — warm amber variant (glow frame, gold Watch badge, duration pill) styled after the Local Voice Agent card; reel at `public/videos/cozy-amber-final.mp4` (1080×1920, 00:38) with cover `public/images/cozy-amber-cover.png`. `ProjectVideoModal` is now data-driven (`highlights`, `durationLabel`, `videoMeta`, `variant`) and shows a storefront link (`https://cozy-amber-store.myshopify.com/`) in the Project Overview when `href` is set.
 
+* Sitemap (`public/sitemap.xml`) and `public/robots.txt` for `https://shafinsport.vercel.app/` and `/get-started`.
+* `public/favicon.ico` (16/32/48/64, gold "S" monogram rasterized from the existing `favicon.svg`) linked alongside the SVG icon in `pages/_app.jsx`, so `/favicon.ico` no longer returns the 404 page.
+
 ### Changed
 
-* Footer socials in `components/data.js` (`site.socials`) now point to real profiles: Instagram `https://www.instagram.com/shafin___17/` and LinkedIn `https://www.linkedin.com/in/sha-fin-2a36a7455/` (URL hidden behind the label; X / Twitter and Dribbble remain placeholders).
+* Footer socials in `components/data.js` (`site.socials`) now point to real profiles: Instagram `https://www.instagram.com/shafin___17/` and LinkedIn `https://www.linkedin.com/in/sha-fin-2a36a7455/`. The placeholder X / Twitter and Dribbble entries (bare `https://x.com` / `https://dribbble.com`) were removed rather than guessed.
+* `components/Seo.jsx` now emits canonical/OG/Twitter URLs on the real domain `https://shafinsport.vercel.app` (previously `https://shafin.design`), plus `og:type`, `og:image` and `twitter:image` (`/images/cozy-amber-cover.png` by default); homepage meta/OG descriptions updated per the SEO audit.
 
 ### Fixed
 
+* Skills rows: `.service-row__title` / `.service-row__desc` are now `display: block`, so the description's existing top margin applies and the heading no longer runs straight into its description text.
+* Project card images (`ProjectVisual`) no longer use `loading="lazy"` (the large BookFlow/ClimaxVault covers appeared as empty grey boxes in audits captured before lazy-load triggered); files and paths were verified present, tracked, and serving HTTP 200.
+* LiveByProof showcase videos use `preload="metadata"` instead of `preload="none"` so duration/controls are available instead of a stuck `0:00`.
 * Removed the unused `canvas` npm dependency (35 transitive packages) from the application.
 * Disabled debug logging in `InteractiveStat.jsx` by setting `DEBUG = false`.
 * None.

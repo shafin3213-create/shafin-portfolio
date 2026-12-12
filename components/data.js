@@ -13,8 +13,6 @@ export const site = {
   established: "2026",
   socials: [
     { label: "Instagram", href: "https://www.instagram.com/shafin___17/" },
-    { label: "X / Twitter", href: "https://x.com" },
-    { label: "Dribbble", href: "https://dribbble.com" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/sha-fin-2a36a7455/" },
   ],
 };
@@ -289,7 +287,10 @@ export const meta = {
   home: {
     title: "Shafin (SHA FiN) — Digital Creator & Tech Strategist",
     description:
-      "Portfolio of Shafin (SHA FiN), a top-performing student and digital creator from Bangladesh. Skills in AI content, e-commerce, web development and creative media.",
+      "Shafin (SHA FiN) — student, digital creator & tech strategist from Tangail, Dhaka. Cozy Amber store, AI voice tools, web development & e-commerce projects.",
+    ogDescription:
+      "Student, digital creator & tech strategist from Tangail, Dhaka. Projects: Cozy Amber, BookFlow, Local Voice Agent.",
+    image: "https://shafinsport.vercel.app/images/cozy-amber-cover.png",
     keywords:
       "Shafin, SHA FiN, digital creator, tech enthusiast, e-commerce strategist, AI content, Bangladesh student portfolio, web development, Canva certified",
   },

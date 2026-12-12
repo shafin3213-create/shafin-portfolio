@@ -137,7 +137,7 @@ function VideoCard({ item, isActive, onPlay, isPlaying, onPause }) {
           src={item.videoSrc}
           playsInline
           controls
-          preload="none"
+          preload="metadata"
           onError={handleVideoError}
           onPlay={() => setStatus("video")}
           onPause={handlePause}

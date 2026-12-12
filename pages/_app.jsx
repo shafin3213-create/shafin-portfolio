@@ -38,7 +38,7 @@ export default function App({ Component, pageProps }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#fbfaf8" />
         <meta property="og:site_name" content={site.name} />
-        <meta property="og:type" content="website" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </Head>
       <div className={`fonts ${dmMono.variable} ${inter.variable} ${fraunces.variable}`}>
